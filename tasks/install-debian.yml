@@ -1,8 +1,16 @@
 ---
 
+- name: "Debian: Ensure apt keyrings directory exists"
+  ansible.builtin.file:
+    path: "{{ postgresql__apt_keyring | dirname }}"
+    state: directory
+    mode: "0755"
+
 - name: "Debian: Add postgresql.org repository GPG key"
-  ansible.builtin.apt_key:
+  ansible.builtin.get_url:
     url: "{{ postgresql__gpg_url }}"
+    dest: "{{ postgresql__apt_keyring }}"
+    mode: "0644"
 
 - name: "Debian: Configure postgresql.org apt repository"
   ansible.builtin.apt_repository:
