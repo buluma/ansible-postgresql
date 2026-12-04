@@ -1,0 +1,14 @@
+---
+- name: Verify PostgreSQL database grants
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Check the database privilege configured on the user
+      community.postgresql.postgresql_query:
+        login_db: acme
+        query: SELECT has_database_privilege('toto', 'acme', 'CREATE') AS granted
+      become: true
+      become_user: postgres
+      register: grant_check
+      changed_when: false
+      failed_when: not grant_check.query_result[0].granted

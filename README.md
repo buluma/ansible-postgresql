@@ -58,6 +58,7 @@ postgresql__users:
     role_attr_flags: none,
     db: none
 ```
+When setting `priv`, set `db` to the target database. Use a slash-separated list of database and table grants such as `CONNECT,CREATE/events:SELECT/audit.events:SELECT,INSERT`. Unqualified tables use the `public` schema.
 - `postgresql__databases` - state of databases to be installed on the server. only mandatory parameter is name:
 ```
 postgresql__databases:

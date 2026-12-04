@@ -18,7 +18,7 @@
 
 - name: Setup PostgreSQL databases extension
   community.postgresql.postgresql_ext:
-    db: "{{ item.0.name }}"
+    login_db: "{{ item.0.name }}"
     name: "{{ item.1 | default(omit) }}"
   with_subelements:
     - "{{ postgresql__databases }}"
