@@ -12,11 +12,34 @@
     dest: "{{ postgresql__apt_keyring }}"
     mode: "0644"
 
-- name: "Debian: Configure postgresql.org apt repository"
-  ansible.builtin.apt_repository:
-    repo: "{{ postgresql__apt_repo }}"
+# Earlier versions of this role wrote this one-line source with apt_repository.
+# Remove it so upgrades don't leave duplicate sources.
+- name: "Debian: Remove legacy postgresql.org apt source"
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/apt_postgresql_org_pub_repos_apt.list
+    state: absent
+
+- name: "Debian: Install python3-debian for deb822_repository"
+  ansible.builtin.apt:
+    name: python3-debian
     state: present
+
+- name: "Debian: Configure postgresql.org apt repository"
+  ansible.builtin.deb822_repository:
+    name: pgdg
+    types: deb
+    uris: http://apt.postgresql.org/pub/repos/apt/
+    suites: "{{ ansible_distribution_release }}-pgdg"
+    components: main
+    signed_by: "{{ postgresql__apt_keyring }}"
+    state: present
+  register: postgresql__deb822_repository
+
+# deb822_repository does not refresh the package cache, apt_repository did.
+- name: "Debian: Update apt cache"  # noqa: no-handler
+  ansible.builtin.apt:
     update_cache: yes
+  when: postgresql__deb822_repository is changed
 
 - name: "Debian: Install postgresql-common"
   ansible.builtin.apt:

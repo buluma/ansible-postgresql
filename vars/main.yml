@@ -2,7 +2,6 @@
 # vars file for postgresql
 
 postgresql__apt_keyring: "/etc/apt/keyrings/postgresql.asc"
-postgresql__apt_repo: "deb [signed-by={{ postgresql__apt_keyring }}] http://apt.postgresql.org/pub/repos/apt/ {{ ansible_distribution_release }}-pgdg main"
 postgresql__gpg_url: "https://www.postgresql.org/media/keys/ACCC4CF8.asc"
 
 postgresql__locales:
